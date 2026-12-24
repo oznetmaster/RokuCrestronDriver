@@ -7,3 +7,16 @@
 /licenses/** -text
 /LgCrestronDisplay.Common/lib/Renci.SshNet/* -text
 /build/driver-packaging/* -text
+
+/RokuCrestronDriverV2/LICENSE -text
+/RokuCrestronDriverV2/ATTRIBUTIONS.md -text
+/RokuCrestronDriverV2/licenses/reviewed/bouncycastle-2.7.0-license.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/upstream-notices.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/microsoft.extensions.dependencyinjection.abstractions-10.0.12-notices.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/microsoft.extensions.logging.abstractions-10.0.12-notices.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/ssh-net.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/system.diagnostics.diagnosticsource-10.0.12-notices.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/system.formats.asn1-10.0.10-notices.txt -text
+/RokuCrestronDriverV2/licenses/RokuEcpClient/LICENSE -text
+/RokuCrestronDriverV2/licenses/RokuEcpClient/ATTRIBUTIONS.md -text
+/RokuCrestronDriverV2/licenses/RokuEcpClient/THIRD-PARTY-NOTICES.txt -text

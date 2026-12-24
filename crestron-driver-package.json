@@ -1,0 +1,21 @@
+{
+  "standardVersion": "1.0",
+  "packageType": "CrestronHomeDriver",
+  "driverPlatform": "Crestron Home",
+  "payloadType": "pkg",
+  "payloadFile": "RokuCrestronDriverV2.pkg",
+  "containsManagedDllPayload": false,
+  "packageId": "CrestronHomeDriver.Roku.RokuCrestronDriverV2",
+  "packageVersion": "0.1.0-beta.1",
+  "displayName": "Roku Video Server V2",
+  "vendor": "Roku",
+  "driverCategory": "Video Server",
+  "releaseChannel": "beta",
+  "minimumCrestronHomeOsVersion": "4.013.0179",
+  "minimumCrestronHomeOsChannel": "Early Access",
+  "driverModel": "Roku Video Server V2",
+  "driverId": "5243a75f-7d67-4396-9e9d-6cf44ccf49c5",
+  "driverVersion": "0.1.000.0021",
+  "payloadSha256": "52f0688775ff47f6b49389827d3825ae49c0b23f2f1bc44d662dbb942c8c5dc3",
+  "noticesSha256": "dbca98fa6b8daa602893eb43da040996e23fc94cca22489c26bbfc424030cf91"
+}

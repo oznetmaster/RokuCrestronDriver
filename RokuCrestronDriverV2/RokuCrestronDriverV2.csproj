@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <LangVersion>14.0</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDriverPackage>false</GenerateDriverPackage>
+    <Authors>Neil Colvin</Authors>
+    <Copyright>Copyright © 2026 Neil Colvin</Copyright>
+    <IsPackable>false</IsPackable>
+    <IsPackable Condition="'$(PackageDriverPkgPath)' != ''">true</IsPackable>
+    <PackageId>CrestronHomeDriver.Roku.RokuCrestronDriverV2</PackageId>
+    <PackageType>CrestronHomeDriver</PackageType>
+    <Description>Native Crestron Home Entity V2 driver for Roku players over the local network using Roku ECP. Requires Crestron Home 4.013.0179 Early Access or later with SDK 30.</Description>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageProjectUrl>https://github.com/oznetmaster/RokuCrestronDriver</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/oznetmaster/RokuCrestronDriver</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>roku;ecp;video-server;crestron;crestron-home;driver;pkg;entity-v2</PackageTags>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MediaTests" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Compile Include="../shared/CrestronHomeMediaCommon/HomeMediaAvailability/MediaAvailability.cs" Link="Shared/MediaAvailability.cs" />
+    <Compile Include="../Media36/NowPlaying.cs" Link="NowPlaying.cs" />
+    <PackageReference Include="RokuEcpClient" Version="[1.0.0]" />
+    <PackageReference Include="Crestron.DeviceDrivers.DevKit" Version="30.0.9" />
+    <EmbeddedResource Include="RokuCrestronDriverV2.json" />
+    <AssemblyAttribute Include="System.Runtime.InteropServices.GuidAttribute">
+      <_Parameter1>5243a75f-7d67-4396-9e9d-6cf44ccf49c5</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <Import Project="../shared/CrestronHomeMediaCommon/HomePlaybackProtection/ProcessorRoutes.props" />
+  <ItemGroup>
+    <Compile Include="../shared/CrestronHomeMediaCommon/HomeMediaAvailability/OrderedCallbacks.cs" Link="Shared/OrderedCallbacks.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PackageDriverPkgPath)' != ''">
+    <None Include="$(PackageDriverPkgPath);$(PackageDriverManifestPath)" Pack="true" PackagePath="/" />
+    <None Include="../README.md;../HELP.md;../RELEASING.md;../RELEASE-NOTES.md;../CHANGELOG.md;../ATTRIBUTIONS.md;../THIRD-PARTY-NOTICES.txt;../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="licenses/**/*" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

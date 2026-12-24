@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/oznetmaster/BuildAutomation.git",
+  "commit": "450cfc1f2f44e20f53bcb35823c22399f1df2f06",
+  "directory": "PublicDriverPackaging",
+  "sha256": {
+    "Assert-PublicDriverArtifacts.ps1": "b96b49ee493c9f78b5c3af0731ca4fbe40195417307732789714ffd835f635ec",
+    "Test-PublicDriverArtifacts.ps1": "ef23c48ec9fa7ff2930a5f49c8059a7eccd998684cc30f1b7526577a2a7e98a5"
+  }
+}
