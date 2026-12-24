@@ -1,0 +1,9 @@
+* text=auto
+*.cs text eol=crlf
+/LICENSE -text
+/ATTRIBUTIONS.md -text
+/THIRD-PARTY-NOTICES.txt -text
+/RokuCrestronDriverV2.dependency-notices.json -text
+/licenses/** -text
+/LgCrestronDisplay.Common/lib/Renci.SshNet/* -text
+/build/driver-packaging/* -text
