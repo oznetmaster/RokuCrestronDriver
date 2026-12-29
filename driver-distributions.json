@@ -21,9 +21,9 @@
     {
       "driverVersion": "0.1.000.0025",
       "purpose": "public-beta",
-      "status": "prepared",
+      "status": "published",
       "sha256": "a88910efce7cd17df02414cd17bbd010acf9b0d14d6026aa8ecee6721757a979",
-      "sourceIdentity": "2112874a4075aef79968c91e6196ce17b6bfc20f; shared 519d70073225cb004820168b0fee8cf4f8ca5ab5",
+      "sourceIdentity": "4ad837ced3136b5779bcd6de88af5ae071875a72; 2112874a4075aef79968c91e6196ce17b6bfc20f; shared 519d70073225cb004820168b0fee8cf4f8ca5ab5",
       "downloadUrl": "https://github.com/oznetmaster/RokuCrestronDriver/releases/download/native-v2-v0.2.0-beta.1/RokuCrestronDriverV2.pkg"
     }
   ]
