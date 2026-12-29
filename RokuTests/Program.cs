@@ -179,6 +179,24 @@ lock (gate)
 	}
 
 await StateTests.RunAsync (Check);
+using (var gridService = new MediaGrid.AppGridPublisher ("roku", _ => { }, () => { }))
+	{
+	var options = new Dictionary<string, Crestron.DeviceDrivers.EntityModel.Data.DriverEntityValue?> ();
+	options["HomeMediaSourceId"] = new Crestron.DeviceDrivers.EntityModel.Data.DriverEntityValue ("123");
+	Check (MediaGrid.AppGridConfiguration.Validate (gridService, options, out bool optIn, out int sourceId) == null && !optIn && sourceId == 123, "existing source defaults to no grid");
+	gridService.Configure (optIn, sourceId);
+	options.Clear ();
+	options["EnableAppGrid"] = new Crestron.DeviceDrivers.EntityModel.Data.DriverEntityValue (true);
+	Check (MediaGrid.AppGridConfiguration.Validate (gridService, options, out optIn, out sourceId) == null && optIn && sourceId == 123, "explicit grid opt-in uses existing source");
+	gridService.Configure (optIn, sourceId);
+	options.Clear ();
+	Check (MediaGrid.AppGridConfiguration.Validate (gridService, options, out optIn, out sourceId) == null && optIn && sourceId == 123, "unrelated edit preserves opt-in");
+	options["HomeMediaSourceId"] = new Crestron.DeviceDrivers.EntityModel.Data.DriverEntityValue ("0");
+	Check (MediaGrid.AppGridConfiguration.Validate (gridService, options, out _, out _) != null && gridService.Source == 123, "reject missing source without changing live assignment");
+	options["EnableAppGrid"] = new Crestron.DeviceDrivers.EntityModel.Data.DriverEntityValue (false);
+	Check (MediaGrid.AppGridConfiguration.Validate (gridService, options, out optIn, out _) == null && !optIn, "disable without source");
+	}
+
 Console.WriteLine ("Roku passed " + count);
 class FakeHttp : HttpMessageHandler
 	{

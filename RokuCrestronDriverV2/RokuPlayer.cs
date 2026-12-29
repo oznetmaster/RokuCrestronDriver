@@ -38,6 +38,14 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 		_logger = resources.Logger.GetComponentLogger (LoggingConstants.ComponentTypeOther, "Roku ECP");
 		_effects = new (error => _logger.Warning ("Feedback callback failed (" + error.GetType ().Name + ")."));
 
+		_grid = new MediaGrid.AppGridPublisher ("roku", id =>
+			{
+			if (!_disposed && Current.ControlReady)
+				{
+				LaunchApplication (id);
+				}
+			}, GridChanged);
+
 		var configuration = DataDrivenConfigurationControllerArgs.FromResources (args, resources, ControllerId);
 		Configuration = new DelegateDataDrivenConfigurationController (configuration, ApplyConfiguration, null, null);
 		}
@@ -462,6 +470,7 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 
 			if (action == DataDrivenConfigurationController.ApplyConfigurationAction.ClearValues)
 				{
+				_grid.Configure (false, 0);
 				_routes.Clear (Monitor);
 				DetachSession (out retired);
 				return null;
@@ -481,16 +490,28 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 				return new ConfigurationItemErrors (new Dictionary<string, string> { ["EnableStableAvailability"] = "Choose whether to protect availability." }, null);
 				}
 
+			var gridErrors = MediaGrid.AppGridConfiguration.Validate (_grid, values, out bool enableGrid, out int source);
+			if (gridErrors != null)
+				{
+				return gridErrors;
+				}
+
 			var errors = _routes.Apply (values, Monitor);
 			if (errors != null)
 				{
 				return errors;
 				}
 
+			_grid.Configure (enableGrid, source);
 			_routes.ReportControl (Current.ControlReady);
 			if (_session is { } active && string.Equals (active.Host, host, StringComparison.OrdinalIgnoreCase))
 				{
 				active.Availability.Enable (enabled);
+				if (_grid.Enabled && Current.ControlReady)
+					{
+					_grid.Publish (Current.Apps.Values.Select (app => (app.Id, app.Name)));
+					}
+
 				return null;
 				}
 
@@ -503,8 +524,26 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 			}
 		}
 
+	private readonly MediaGrid.AppGridPublisher _grid;
+	private string _lastGridStatus = "Disabled";
+
+	[EntityProperty (Id = "appGridStatus")]
+	public string AppGridStatus => _grid.Status;
+
+	private void GridChanged () => FeedbackChanged (() =>
+	{
+		string status = AppGridStatus;
+		if (status != _lastGridStatus)
+			{
+			string previous = _lastGridStatus;
+			_lastGridStatus = status;
+			NotifyPropertyChanged ("appGridStatus", new DriverEntityValue (previous), new DriverEntityValue (status));
+			}
+	});
+
 	private void DetachSession (out Session? retired)
 		{
+		_grid.Withdraw ();
 		retired = _session;
 		_session = null;
 		Monitor.Reset ();
@@ -528,6 +567,15 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 		{
 		var before = Current;
 		Volatile.Write (ref _feedback, next);
+		if (!next.ControlReady)
+			{
+			_grid.Withdraw ();
+			}
+		else if (_grid.Enabled && (!before.ControlReady || !ReferenceEquals (before.Apps, next.Apps)))
+			{
+			_grid.Publish (next.Apps.Values.Select (app => (app.Id, app.Name)));
+			}
+
 		_routes.ReportControl (next.ControlReady);
 		PublishExtra (before, next);
 		FeedbackChanged (() => NotifyFeedback (before, next));
@@ -563,6 +611,7 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 				}
 
 			_disposed = true;
+			_grid.Dispose ();
 			_routes.Clear (Monitor);
 			DetachSession (out retired);
 			}

@@ -26,6 +26,8 @@
     <InternalsVisibleTo Include="MediaTests" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Runtime.Serialization" />
+    <Compile Include="../shared/CrestronHomeMediaCommon/HomeAppGrid/AppGridPublisher.cs" Link="Shared/AppGridPublisher.cs" />
+    <Compile Include="../shared/CrestronHomeMediaCommon/HomeAppGrid/AppGridConfiguration.cs" Link="Shared/AppGridConfiguration.cs" />
     <Compile Include="../shared/CrestronHomeMediaCommon/HomeMediaAvailability/MediaAvailability.cs" Link="Shared/MediaAvailability.cs" />
     <Compile Include="../Media36/NowPlaying.cs" Link="NowPlaying.cs" />
     <PackageReference Include="RokuEcpClient" Version="[1.0.0]" />
