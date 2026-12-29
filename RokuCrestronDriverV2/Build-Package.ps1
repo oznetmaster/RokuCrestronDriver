@@ -9,7 +9,8 @@ param(
     [Parameter(Mandatory)][string]$ILRepack,
     [string]$BuildAutomation = (Join-Path $PSScriptRoot '../../BuildAutomation'),
     [string]$CecilPath,
-    [switch]$NoRestore
+    [switch]$NoRestore,
+    [switch]$NoBuild
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,8 +26,10 @@ $version = $definition.GeneralInformation.DriverVersion
 $project = Join-Path $PSScriptRoot "$name.csproj"
 $buildArguments = @('build', $project, '-c', 'Release')
 if ($NoRestore) { $buildArguments += '--no-restore' }
-dotnet @buildArguments
-if ($LASTEXITCODE -ne 0) { throw 'The Roku driver did not build.' }
+if (!$NoBuild) {
+    dotnet @buildArguments
+    if ($LASTEXITCODE -ne 0) { throw 'The Roku driver did not build.' }
+}
 
 $bin = Join-Path $PSScriptRoot 'bin/Release/net472'
 $payload = Join-Path $bin ('patched/' + [Guid]::NewGuid().ToString('N') + "/$name.dll")

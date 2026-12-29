@@ -4,7 +4,7 @@ Driver license documents: driver-license, protocol-attributions
 
 Merged dependency inventory (third-party terms remain applicable):
 
-HomePlaybackProtection 0.1.0 (shared source) (HomePlaybackProtection.dll)
+HomePlaybackProtection 0.1.0 (shared source 519d70073225cb004820168b0fee8cf4f8ca5ab5) (HomePlaybackProtection.dll)
 Declared license: MIT with Commons Clause and system integration exception
 Copyright (c) 2026 Neil Colvin
 Documents: driver-license

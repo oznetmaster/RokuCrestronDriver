@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "note": "Register initialized from the prior published beta and highest verified allocated lab build confirmed by the source owner. Record all future reserved, distributed, withdrawn and public versions. A private lab package has no public download URL.",
+  "allocations": [
+    {
+      "driverVersion": "0.1.000.0021",
+      "purpose": "public-beta",
+      "status": "published",
+      "sha256": "52f0688775ff47f6b49389827d3825ae49c0b23f2f1bc44d662dbb942c8c5dc3",
+      "sourceIdentity": "9b341c6d0dafbb8c38ffeb6c7a1541d84ace0895",
+      "downloadUrl": "https://github.com/oznetmaster/RokuCrestronDriver/releases/download/native-v2-v0.1.0-beta.1/RokuCrestronDriverV2.pkg"
+    },
+    {
+      "driverVersion": "0.1.000.0024",
+      "purpose": "lab-test",
+      "status": "distributed",
+      "sha256": "c555af25e5180d4d9833d0b120fc9192cd0ae065f6f565b25cee944e3e8a22cd",
+      "sourceIdentity": "2112874a4075aef79968c91e6196ce17b6bfc20f",
+      "downloadUrl": null
+    },
+    {
+      "driverVersion": "0.1.000.0025",
+      "purpose": "public-beta",
+      "status": "prepared",
+      "sha256": "a88910efce7cd17df02414cd17bbd010acf9b0d14d6026aa8ecee6721757a979",
+      "sourceIdentity": "2112874a4075aef79968c91e6196ce17b6bfc20f; shared 519d70073225cb004820168b0fee8cf4f8ca5ab5",
+      "downloadUrl": "https://github.com/oznetmaster/RokuCrestronDriver/releases/download/native-v2-v0.2.0-beta.1/RokuCrestronDriverV2.pkg"
+    }
+  ]
+}

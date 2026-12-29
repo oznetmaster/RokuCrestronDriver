@@ -1,5 +1,7 @@
 # Roku Crestron Home driver V2
 
+Current beta: 0.2.0-beta.1, driver build 0.1.000.0025.
+
 Requires Crestron Home 4.013.0179 Early Access or later with Crestron Drivers SDK 30 support.
 
 The driver uses Roku ECP over the local network. See [installation and configuration](HELP.md) and the [changelog](CHANGELOG.md).

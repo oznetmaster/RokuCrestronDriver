@@ -20,3 +20,10 @@
 /RokuCrestronDriverV2/licenses/RokuEcpClient/LICENSE -text
 /RokuCrestronDriverV2/licenses/RokuEcpClient/ATTRIBUTIONS.md -text
 /RokuCrestronDriverV2/licenses/RokuEcpClient/THIRD-PARTY-NOTICES.txt -text
+
+/RokuCrestronDriverV2/licenses/reviewed/upstream-95017c711e6a-license.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/upstream-6b84308c9ad0-license.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/upstream-f7d90799ce4e-license.txt -text
+/RokuCrestronDriverV2/licenses/reviewed/upstream-f62ca0009b03-license.txt -text
+
+/RokuCrestronDriverV2/THIRD-PARTY-NOTICES.txt -text

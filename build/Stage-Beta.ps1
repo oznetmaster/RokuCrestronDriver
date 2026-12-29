@@ -37,6 +37,8 @@ try {
         $driver.sdkVersion -cne '30.0000.0000') { throw 'The frozen Crestron package identity differs from the manifest.' }
 } finally { $archive.Dispose() }
 
+& (Join-Path $root 'tools/Assert-PublicDistributionVersion.ps1') -RegisterPath (Join-Path $root 'driver-distributions.json') -DriverVersion $delivery.driverVersion
+
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw 'Use an unused output directory to preserve frozen artifacts.' }
 New-Item -ItemType Directory -Path $output | Out-Null

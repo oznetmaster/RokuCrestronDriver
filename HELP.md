@@ -8,3 +8,5 @@ Requires Crestron Home 4.013.0179 Early Access or later with Crestron Drivers SD
 4. Select the Roku source and verify navigation and transport. Check **Roku Control Ready** when diagnosing commands.
 
 Resume on source selection and availability protection are optional. Enable playback protection only after setting the Home media source ID and verified SSH connection settings for the processor.
+
+For the optional Touchpanel Direct app grid, leave it disabled for ordinary Home controls. See the [configuration guide](README.md#touchpanel-direct-app-grid) for player source IDs and grid status.
