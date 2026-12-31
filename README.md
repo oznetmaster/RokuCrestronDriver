@@ -1,14 +1,16 @@
 # Roku Crestron Home driver V2
 
-Beta release **0.3.0-beta.1**.
+Beta release **0.3.0-beta.1**, Crestron driver build `0.1.000.0027`.
 
 Requires Crestron Home 4.013.0179 Early Access or later with Crestron Drivers SDK 30 support.
 
-The driver uses Roku ECP over the local network. See [installation and configuration](HELP.md) and the [changelog](CHANGELOG.md).
+[GitHub release](https://github.com/oznetmaster/RokuCrestronDriver/releases/tag/native-v2-v0.3.0-beta.1) and [NuGet](https://www.nuget.org/packages/CrestronHomeDriver.Roku.RokuCrestronDriverV2/0.3.0-beta.1).
+
+The driver uses Roku ECP over the local network. See [installation and configuration](https://github.com/oznetmaster/RokuCrestronDriver/blob/native-v2-v0.3.0-beta.1/HELP.md) and the [changelog](https://github.com/oznetmaster/RokuCrestronDriver/blob/native-v2-v0.3.0-beta.1/CHANGELOG.md).
 
 Clone with `git clone --recurse-submodules`. In an existing checkout, run `git submodule update --init --recursive`. The checkout pins CrestronHomeMediaCommon at `shared/CrestronHomeMediaCommon`.
 
-The driver is licensed under [MIT with Commons Clause and a system integration exception](LICENSE). The [attributions](ATTRIBUTIONS.md) identify protocol and dependency sources.
+The driver is licensed under [MIT with Commons Clause and a system integration exception](https://github.com/oznetmaster/RokuCrestronDriver/blob/native-v2-v0.3.0-beta.1/LICENSE). The [attributions](https://github.com/oznetmaster/RokuCrestronDriver/blob/native-v2-v0.3.0-beta.1/ATTRIBUTIONS.md) identify protocol and dependency sources.
 
 ## Touchpanel Direct app grid
 
@@ -22,4 +24,4 @@ Read `appGridStatus` to check the connection. **Disabled** opens no listener. **
 
 Roku requests a list on connection, reconnection, opening the grid, seeing an unfamiliar active app or running **Refresh Apps** (`refreshApps`). A remote installation can go unnoticed on an idle grid. Reopen the grid or run **Refresh Apps** to request the list without launching anything. The driver still checks player availability, active app and playback.
 
-[Configure app list, selection and playback events](HELP.md#home-programming-events). Automatic grid updates require a compatible panel profile and the forthcoming Touchpanel Direct 1.1 release. The first list establishes a baseline. A list change updates all subscribed grids without a separate Home sequence.
+[Configure app list, selection and playback events](https://github.com/oznetmaster/RokuCrestronDriver/blob/native-v2-v0.3.0-beta.1/HELP.md#home-programming-events). Automatic grid updates require a compatible panel profile and the forthcoming Touchpanel Direct 1.1 release. The first list establishes a baseline. A list change updates all subscribed grids without a separate Home sequence.

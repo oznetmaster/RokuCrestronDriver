@@ -2,9 +2,9 @@
   "components": [
     {
       "assembly": "HomePlaybackProtection.dll",
-      "sha256": "92009d4182a45787d70dd9f36c68983a485d68e8e2c98161100ecf5f4d77f252",
+      "sha256": "fb0d929fc4179cadb3a000d0b62d51911d2b071541a6be4766c2ecfeb46457f0",
       "packageId": "HomePlaybackProtection",
-      "packageVersion": "0.1.0 (shared source 519d70073225cb004820168b0fee8cf4f8ca5ab5)",
+      "packageVersion": "0.1.0 (shared source 9399800271aa8bfe35f3a98214aaef2f0aa45c79)",
       "license": "MIT with Commons Clause and system integration exception",
       "copyright": "Copyright (c) 2026 Neil Colvin",
       "noticeIds": [
