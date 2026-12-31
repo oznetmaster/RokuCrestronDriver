@@ -25,6 +25,15 @@
       "sha256": "a88910efce7cd17df02414cd17bbd010acf9b0d14d6026aa8ecee6721757a979",
       "sourceIdentity": "4ad837ced3136b5779bcd6de88af5ae071875a72; 2112874a4075aef79968c91e6196ce17b6bfc20f; shared 519d70073225cb004820168b0fee8cf4f8ca5ab5",
       "downloadUrl": "https://github.com/oznetmaster/RokuCrestronDriver/releases/download/native-v2-v0.2.0-beta.1/RokuCrestronDriverV2.pkg"
+    },
+    {
+      "driverVersion": "0.1.000.0026",
+      "purpose": "lab-test",
+      "status": "distributed",
+      "sha256": "94111afb9c6498f38a18a42eef3050655eeab6a6c2d335801311b453ee91cfbf",
+      "sourceIdentity": "e434063cf768ecd462a0bc585b599573c9f71b14 plus local GridEvents changes, shared 519d700 plus AppGridPublisher change",
+      "downloadUrl": null,
+      "note": "Receiver Lab event verification. Private lab allocation only."
     }
   ]
 }

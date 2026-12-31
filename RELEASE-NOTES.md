@@ -1,11 +1,13 @@
-# Roku V2 0.2.0-beta.1
+# Roku V2 0.3.0-beta.1
 
-Roku V2 0.2.0-beta.1 contains Crestron driver build 0.1.000.0025. Requires Crestron Home with Crestron Drivers SDK 30 support (4.013.0179 Early Access or later).
+Requires Crestron Home 4.013.0179 Early Access or later with Crestron Drivers SDK 30 support.
 
-- Adds the optional Touchpanel Direct app grid, off by default. Enable it for each participating player and configure its Home media source ID. Normal Roku ECP and Home control continue to work with the grid disabled.
-- Keeps separate app catalogues and source IDs for each participating player.
-- Uses RokuEcpClient 1.0.0 and the shared media helpers at [519d700](https://github.com/oznetmaster/CrestronHomeMediaCommon/tree/519d70073225cb004820168b0fee8cf4f8ca5ab5).
+- Adds **App List Changed** and change events for selected app ID, selected app name, playback app and playback state.
+- Keeps Home events available independently of the optional grid. The forthcoming Touchpanel Direct 1.1 release can use the published list without a Home sequence.
+- Roku requests a list on connection, reconnection, opening the grid, seeing an unfamiliar active app or running **Refresh Apps** (`refreshApps`). A remote installation can go unnoticed on an idle grid. Reopen the grid or run **Refresh Apps** to request the list without launching anything. The driver still checks player availability, active app and playback.
 
-Earlier development build 0.1.000.0024 was tested in the lab. The new public build is rebuilt from those reviewed sources and checked offline. See [installation and configuration](HELP.md).
+## Updating
 
-Release validation: 80 Roku V2 media cases; shared app-grid loopback cases on .NET Framework 4.7.2 and .NET 10; 24 public packaging guard cases. The embedded notices match the exact compiled merger inputs.
+Back up Home and record the source ID before updating. Verify normal control and the selected app in Configure Pro. Live grid updates require the forthcoming Touchpanel Direct 1.1 release. When available, enable the grid on the player and match its Home media source ID to the panel profile. Leave the option off for event-only programming.
+
+See [installation and configuration](HELP.md) and the [event reference](HELP.md#home-programming-events).

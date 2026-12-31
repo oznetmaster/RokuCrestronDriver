@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-beta.1 (unreleased)
+
+- Adds **App List Changed** and change events for selected app ID, selected app name, playback app and playback state.
+- Keeps Home events available independently of the optional grid. The forthcoming Touchpanel Direct 1.1 release can use the published list without a Home sequence.
+- Roku requests a list on connection, reconnection, opening the grid, seeing an unfamiliar active app or running **Refresh Apps** (`refreshApps`). A remote installation can go unnoticed on an idle grid. Reopen the grid or run **Refresh Apps** to request the list without launching anything. The driver still checks player availability, active app and playback.
+
 ## [0.2.0-beta.1](https://github.com/oznetmaster/RokuCrestronDriver/releases/tag/native-v2-v0.2.0-beta.1)
 
 - Optional processor-local Touchpanel Direct app grid, disabled by default.

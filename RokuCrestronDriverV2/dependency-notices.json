@@ -2,7 +2,7 @@
   "components": [
     {
       "assembly": "HomePlaybackProtection.dll",
-      "sha256": "7f7d51aaa7acf4536439290793101a212cecbb28a886a42f435ac68c48e8f130",
+      "sha256": "92009d4182a45787d70dd9f36c68983a485d68e8e2c98161100ecf5f4d77f252",
       "packageId": "HomePlaybackProtection",
       "packageVersion": "0.1.0 (shared source 519d70073225cb004820168b0fee8cf4f8ca5ab5)",
       "license": "MIT with Commons Clause and system integration exception",

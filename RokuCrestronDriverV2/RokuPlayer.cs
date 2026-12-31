@@ -12,6 +12,26 @@ namespace RokuCrestronDriverV2;
 
 public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 	{
+	private readonly InventoryEvent _inventoryChanged = new ();
+
+	private sealed class InventoryEvent : EventInstance
+		{
+		private event Action<DriverEntityEvent> Subscribers = delegate { };
+
+		internal InventoryEvent () : base (new DriverEntityEventDefinition (
+			new Dictionary<string, DriverEntityPropertyDefinition> (),
+			new DriverEntityLocalizedString ("App List Changed", null)),
+			new DriverEntityEventMetadata (true, Array.Empty<string> ())) { }
+
+		public override Action Subscribe (object owner, Action<DriverEntityEvent> send, EntityTypeLookup lookup)
+			{
+			Subscribers += send;
+			return () => Subscribers -= send;
+			}
+
+		internal void Emit () => Subscribers (new DriverEntityEvent ("appListChanged", null));
+		}
+
 	private readonly HomeMediaAvailability.OrderedCallbacks _effects;
 
 	private void FeedbackChanged (Action publish) => _effects.Post (() =>
@@ -36,6 +56,7 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 	internal RokuPlayer (DriverControllerCreationArgs args, DriverImplementationResources resources) : base (DriverController.RootControllerId)
 		{
 		_logger = resources.Logger.GetComponentLogger (LoggingConstants.ComponentTypeOther, "Roku ECP");
+		AddEvent (this, "appListChanged", _inventoryChanged);
 		_effects = new (error => _logger.Warning ("Feedback callback failed (" + error.GetType ().Name + ")."));
 
 		_grid = new MediaGrid.AppGridPublisher ("roku", id =>
@@ -44,7 +65,7 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 				{
 				LaunchApplication (id);
 				}
-			}, GridChanged);
+			}, GridChanged, RefreshApps);
 
 		var configuration = DataDrivenConfigurationControllerArgs.FromResources (args, resources, ControllerId);
 		Configuration = new DelegateDataDrivenConfigurationController (configuration, ApplyConfiguration, null, null);
@@ -82,11 +103,31 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 	[EntityProperty (Id = "detectedModel")]
 	public string DetectedModel => Current.Model;
 
-	[EntityProperty (Id = "selectedApp")]
+	[EntityProperty (Id = "selectedApp", FriendlyName = "Selected App")]
+	[EntityPropertyMetadata (Programmable = true)]
 	public string SelectedApp => Current.AppId;
 
-	[EntityProperty (Id = "selectedAppName")]
+	[EntityProperty (Id = "selectedAppName", FriendlyName = "Selected App Name")]
+	[EntityPropertyMetadata (Programmable = true)]
 	public string SelectedAppName => Current.AppName;
+
+	[EntityProperty (Id = "nowPlayingApp", FriendlyName = "Now Playing App")]
+	[EntityPropertyMetadata (Programmable = true)]
+	public string NowPlayingApp => PlaybackApp (Current);
+
+	private static string PlaybackApp (Feedback value) =>
+		PlaybackState (value) is "Idle" or "Open" ? "" : value.AppName;
+
+	[EntityProperty (Id = "nowPlayingState", FriendlyName = "Now Playing State")]
+	[EntityPropertyMetadata (Programmable = true)]
+	public string NowPlayingState => PlaybackState (Current);
+
+	private static string PlaybackState (Feedback value) =>
+		PanelFrame ("", value.AppId, value.AppName, value.Playback).State;
+
+	[EntityCommand (Id = "refreshApps", FriendlyName = "Refresh Apps")]
+	[EntityCommandMetadata (Programmable = true)]
+	public void RefreshApps () => _session?.RequestApps ();
 
 	[EntityProperty (Id = "appList")]
 	public IDictionary<string, RokuApplication> AppList => Current.Apps;
@@ -321,6 +362,13 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 
 				case PollPhase.ActiveApp:
 					var app = await session.Client.GetActiveAppAsync (session.Token).ConfigureAwait (false);
+					var prior = Current;
+					if (app != null && !string.IsNullOrEmpty (app.Id) &&
+						(app.Id != prior.AppId || app.Name != prior.AppName) &&
+						(!prior.Apps.TryGetValue (app.Id, out var known) || known.Name != app.Name))
+						{
+						session.RequestApps ();
+						}
 					Publish (session, state => state with
 						{
 						AppId = app?.Id ?? "",
@@ -328,10 +376,10 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 						Playback = state.AppId == app?.Id ? state.Playback : RokuPlayback.Empty
 						});
 					session.Timeline = ReadTimelineAsync (session, app?.Id ?? "");
-					return DateTime.UtcNow >= session.RefreshAppsAfter ? PollResult.RefreshDue : PollResult.Success;
+					return session.AppsRequested ? PollResult.RefreshDue : PollResult.Success;
 
 				case PollPhase.InstalledApps:
-					session.RefreshAppsAfter = DateTime.UtcNow.AddSeconds (30);
+					session.BeginAppsRead ();
 					var apps = await session.Client.GetAppsAsync (session.Token).ConfigureAwait (false);
 					var list = new Dictionary<string, RokuApplication> (StringComparer.Ordinal);
 					foreach (var installed in apps)
@@ -339,7 +387,22 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 						list[installed.Id] = new RokuApplication (installed.Id, installed.Name);
 						}
 
-					Publish (session, state => state with { Apps = list });
+					lock (_lifecycle)
+						{
+						if (!_disposed && ReferenceEquals (_session, session))
+							{
+							var current = Current;
+							bool notify = session.Inventory.Observe (list.Values.Select (item => (item.Id, item.Name)), out bool initial);
+							if (notify || initial)
+								{
+								UpdateFeedback (current with { Apps = list });
+								}
+							if (notify)
+								{
+								FeedbackChanged (_inventoryChanged.Emit);
+								}
+							}
+						}
 					return PollResult.Success;
 
 				default:
@@ -356,6 +419,11 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 				{
 				Interlocked.Increment (ref session._timelineGeneration);
 				Publish (session, state => state with { Playback = RokuPlayback.Empty, AppId = "", AppName = "" });
+				}
+
+			else if (phase == PollPhase.InstalledApps)
+				{
+				session.RetryInventory ();
 				}
 
 			// A failed inventory read leaves a valid active app and timeline intact.
@@ -566,6 +634,10 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 	private void UpdateFeedback (Feedback next)
 		{
 		var before = Current;
+		if (!before.ControlReady && next.ControlReady)
+			{
+			_session?.RequestApps ();
+			}
 		Volatile.Write (ref _feedback, next);
 		if (!next.ControlReady)
 			{
@@ -592,6 +664,21 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 		NotifyPropertyChanged ("detectedModel", new DriverEntityValue (before.Model), new DriverEntityValue (next.Model));
 		NotifyPropertyChanged ("selectedApp", new DriverEntityValue (before.AppId), new DriverEntityValue (next.AppId));
 		NotifyPropertyChanged ("selectedAppName", new DriverEntityValue (before.AppName), new DriverEntityValue (next.AppName));
+		if (before.AppId != next.AppId || before.AppName != next.AppName || before.Playback.State != next.Playback.State || before.Playback.App != next.Playback.App)
+			{
+			var oldApp = PlaybackApp (before);
+			var newApp = PlaybackApp (next);
+			if (oldApp != newApp)
+				{
+				NotifyPropertyChanged ("nowPlayingApp", new DriverEntityValue (oldApp), new DriverEntityValue (newApp));
+				}
+			var oldState = PlaybackState (before);
+			var newState = PlaybackState (next);
+			if (oldState != newState)
+				{
+				NotifyPropertyChanged ("nowPlayingState", new DriverEntityValue (oldState), new DriverEntityValue (newState));
+				}
+			}
 		NotifyPropertyChanged ("lastCommand", new DriverEntityValue (before.LastCommand), new DriverEntityValue (next.LastCommand));
 		NotifyPropertyChanged ("acceptedCommandCount", new DriverEntityValue (before.AcceptedCommands), new DriverEntityValue (next.AcceptedCommands));
 		if (!ReferenceEquals (before.Apps, next.Apps))
@@ -656,10 +743,18 @@ public sealed partial class RokuPlayer : ReflectedAttributeDriverEntity
 			get;
 			} = new (StringComparer.Ordinal);
 
-		internal DateTime RefreshAppsAfter
+		// Consume only once the ECP gate is held. A request during I/O survives.
+		private int _requestApps = 2, _remaining;
+		internal MediaGrid.ConfirmedInventory Inventory { get; } = new ();
+		internal bool AppsRequested => Volatile.Read (ref _requestApps) != 0;
+		internal void RequestApps () => Interlocked.Exchange (ref _requestApps, 2);
+		internal void BeginAppsRead () => _remaining = Interlocked.Exchange (ref _requestApps, 0) - 1;
+		internal void RetryInventory ()
 			{
-			get;
-			set;
+			if (_remaining > 0)
+				{
+				Interlocked.CompareExchange (ref _requestApps, _remaining, 0);
+				}
 			}
 
 		internal (string Serial, int Epoch)? Probe { get; set; }

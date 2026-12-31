@@ -7,14 +7,14 @@ RokuPoll.cs contains the transition table and asynchronous poll runner. RokuPlay
 | Identity | Valid player response | ActiveApp |
 | Identity | Miss with a known serial and protected availability | Presence |
 | Presence | Matching description or failure | Wait |
-| ActiveApp | Inventory refresh due | InstalledApps |
-| ActiveApp | Current inventory | Wait |
+| ActiveApp | Inventory requested | InstalledApps |
+| ActiveApp | No request pending | Wait |
 | InstalledApps | Success or failure | Wait |
 | Any read | Busy or unhandled miss | Wait |
 | Wait | Three seconds elapsed | Identity |
 | Any phase | Session replaced or cancelled | Stop and retire |
 
-An app list is due at most once every 30 seconds. Timeline feedback runs independently with its existing two-second deadline and generation check. Retirement drains commands, releases held keys and awaits the timeline before disposing the client.
+Roku requests a list on connection, reconnection, opening the grid, seeing an unfamiliar active app or running **Refresh Apps** (`refreshApps`). A remote installation can go unnoticed on an idle grid. Reopen the grid or run **Refresh Apps** to request the list without launching anything. The driver still checks player availability, active app and playback. Concurrent requests can share a read. A failed inventory read permits one retry. Timeline feedback runs independently with its existing two-second deadline and generation check. Retirement drains commands, releases held keys and awaits the timeline before disposing the client.
 
 ## Presence
 
